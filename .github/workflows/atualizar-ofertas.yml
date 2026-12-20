@@ -42,6 +42,7 @@ jobs:
         env:
           ERSE_ZIP_URL: ${{ inputs.zip_url }}
           FORCAR: ${{ inputs.forcar && '1' || '' }}
+          BUSCAR: "csvs,csvPath,CsvPath,ExternalLink,externalLink').attr"
           DEPURAR: ${{ inputs.depurar && '1' || '' }}
           PAGINAS: ${{ inputs.paginas }}
           TZ: Europe/Lisbon
