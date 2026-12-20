@@ -109,6 +109,10 @@ input,select,textarea{transition:border-color .2s ease,background-color .2s ease
 @keyframes draw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
 #top h1{font-size:clamp(20px,2.6vw,26px);font-weight:700;letter-spacing:-.015em;line-height:1.2}
 #top .lead{max-width:60ch;margin:6px 0 12px;font-size:15px;color:var(--mute)}
+#top .fresh{display:flex;align-items:center;gap:8px;width:fit-content;max-width:100%;margin:0 auto 16px;padding:7px 14px;border-radius:999px;background:var(--card);box-shadow:var(--sh);font-size:14px;line-height:1.35;color:var(--mute);text-align:left}
+#top .fresh b{color:var(--ink);font-weight:700;white-space:nowrap}
+@media (max-width:640px){#top .fresh{margin-left:0;font-size:13.5px;border-radius:16px}#top .fresh .xs{display:none}}
+#top .fresh .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px light-dark(rgba(11,122,62,.15),rgba(95,211,154,.18))}
 .upb{display:flex;width:100%;max-width:560px;align-items:center;gap:14px;min-height:64px;margin:0 0 22px;padding:12px 18px 12px 12px;background:var(--y);color:var(--yink);box-shadow:0 10px 24px rgba(255,190,0,.32);font-weight:600;font-size:16px;text-align:left;border-radius:22px}
 .upb .ut{display:flex;flex-direction:column;gap:2px}.upb .ut b{font-size:16px;font-weight:800}.upb .ut small{font-size:13px;font-weight:500;color:rgba(13,19,33,.72)}
 .upb .ic{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#0d1321;color:var(--y)}
@@ -218,6 +222,7 @@ input,select,textarea{transition:border-color .2s ease,background-color .2s ease
   <div class="brand"><svg class="mk" data-s="ele" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#0d1321"/><g transform="translate(2.4 2.4) scale(.8)"><path class="fl" d="M12 2.5C11.2 6 7.5 8.2 6.2 11.6C5.1 14.6 5.6 18 7.8 19.9C9 21 10.5 21.5 12 21.5C15.6 21.5 18.2 18.8 18.2 15.4C18.2 12.6 16.6 10.8 15.1 9.4C15 11 14.4 12.2 13.4 12.8C13.8 9.2 13.2 5.6 12 2.5Z"/><path class="bo" d="M13.7 7.4 8.4 14.9H11.9L10.5 20.3 15.7 12.8H12.3Z"/><path class="hL" pathLength="1" d="M12 21.5C10.5 21.5 9 21 7.8 19.9C5.6 18 5.1 14.6 6.2 11.6C7.5 8.2 11.2 6 12 2.5"/><path class="hR" pathLength="1" d="M12 21.5C15.6 21.5 18.2 18.8 18.2 15.4C18.2 12.6 16.6 10.8 15.1 9.4C15 11 14.4 12.2 13.4 12.8C13.8 9.2 13.2 5.6 12 2.5"/><path class="hB" pathLength="1" d="M10.5 20.3 15.7 12.8H12.3L13.7 7.4 8.4 14.9H11.9Z"/><path class="hD" pathLength="1" d="M13.7 7.4 8.4 14.9H11.9L10.5 20.3 15.7 12.8H12.3Z"/><path class="em" d="M15.9 4.6C16.5 5.6 17.2 6.2 17.2 7.1C17.2 7.9 16.6 8.5 15.9 8.5C15.2 8.5 14.6 7.9 14.6 7.1C14.6 6.2 15.4 5.6 15.9 4.6Z"/><g class="sp"><path d="M22.09 17.51L24.72 18.95"/><path d="M12.27 23.50L12.34 26.50"/><path d="M2.18 17.98L-0.38 19.54"/><path d="M1.91 6.49L-0.72 5.05"/><path d="M11.73 0.50L11.66 -2.50"/><path d="M21.82 6.02L24.38 4.46"/></g></g></svg><span class="wm">eLUME</span></div>
   <h1>Comparador de luz e gás</h1>
   <p class="lead">Carregue a sua fatura ou preencha os dados à mão e compare-os com todas as ofertas publicadas pela ERSE.</p>
+  <p class="fresh" id="fresh" hidden></p>
   <button type="button" class="upb" id="upBtn"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span><span class="ut"><b>Carregar a sua fatura</b><small>Leva segundos. O PDF não sai do seu dispositivo.</small></span></button>
   <div class="grid">
    <div class="lc">
@@ -758,6 +763,9 @@ function renderOffers(){
  const P=props(),n=e=>P.filter(p=>p.en.has(e)).length;
  const f=e=>D.fonte[e]==='exemplo'?'ofertas de exemplo, fictícias':D.fonte[e]==='mão'?'adicionadas à mão':'dados da ERSE de '+esc(D.fonte[e]);
  const ne=n('ele'),ng=n('gas'),erse=D.fonte.ele===D.fonte.gas&&!['exemplo','mão'].includes(D.fonte.ele);
+ {const fr=$('fresh'),m=erse&&String(D.fonte.ele).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if(m){const dt=new Date(+m[3],m[2]-1,+m[1]).toLocaleDateString('pt-PT',{day:'numeric',month:'long',year:'numeric'});
+   fr.innerHTML=`<span class="dot" aria-hidden="true"></span><span>Tarifas oficiais da ERSE de <b>${esc(dt)}</b>, a lista mais recente<span class="xs"> · verificada todos os dias</span></span>`;fr.hidden=false}else fr.hidden=true}
  $('fonte').innerHTML=erse?`Fonte: <a href="https://simuladorprecos.erse.pt/" target="_blank" rel="noopener">ERSE</a>, lista de ${esc(D.fonte.ele)}`:'';
  $('srcInfo').innerHTML=erse?`Dados da ERSE de ${esc(D.fonte.ele)}: <b>${ne}</b> ${ne===1?'oferta':'ofertas'} de luz e <b>${ng}</b> de gás.`:`<b>${ne}</b> ${ne===1?'oferta':'ofertas'} de luz (${f('ele')}) e <b>${ng}</b> de gás (${f('gas')}).`;
  const q=$('q').value.trim().toLowerCase(),list=P.filter(p=>!q||(p.m.com+' '+p.m.nome).toLowerCase().includes(q));
