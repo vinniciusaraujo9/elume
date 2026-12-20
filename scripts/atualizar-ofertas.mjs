@@ -12,6 +12,7 @@ import { execFileSync } from 'node:child_process';
 const OUT = new URL('../ofertas.json', import.meta.url);
 const BASE = 'https://simuladorprecos.erse.pt';
 const PAGES = (process.env.PAGINAS ? process.env.PAGINAS.split(/\s+/).filter(Boolean) : []).concat([
+  BASE + '/config/Settings.json', // o simulador põe aqui o link do CSV (chave csvPath)
   BASE + '/',
   BASE + '/Admin/csvs/',
   'https://www.erse.pt/simuladores/lista-de-precos-de-ofertas-comerciais',
@@ -111,7 +112,10 @@ async function findZipUrl() {
         for (const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)) console.log('  script:', m[1]);
         for (const m of html.matchAll(/.{0,120}(csv|\.zip|download|descarreg|api\/|fetch\(|ajax|\.json)/gi)) console.log('  ctx:', m[0].replace(/\s+/g, ' ').slice(0, 220));
       }
-      for (const m of html.matchAll(/[^"'\s<>]*Admin\/csvs\/[^"'<>]*?CSV\.zip/gi)) {
+      if (/Settings\.json/.test(p)) {
+        try { const j = JSON.parse(html.replace(/^\uFEFF/, '')); if (/\.zip/i.test(j.csvPath || '')) found.add(new URL(String(j.csvPath).replace(/ /g, '%20'), p).href); } catch { }
+      }
+      for (const m of html.replace(/\\\//g, '/').matchAll(/[^"'\s<>]*Admin\/csvs\/[^"'<>]*?CSV\.zip/gi)) {
         found.add(new URL(m[0].replace(/&amp;/g, '&').replace(/ /g, '%20'), p).href);
       }
       console.log(`  ${p} → ${found.size} link(s) até agora`);
