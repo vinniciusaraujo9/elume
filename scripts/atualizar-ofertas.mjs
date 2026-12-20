@@ -107,6 +107,7 @@ async function findZipUrl() {
       const html = await r.text();
       if (process.env.DEPURAR) {
         console.log(`---- ${p} (${html.length} bytes)`);
+        for (const t of (process.env.BUSCAR || 'csvPath').split(',')) { let i = -1; while ((i = html.indexOf(t, i + 1)) >= 0) console.log('  >>', html.slice(Math.max(0, i - 400), i + 400).replace(/\s+/g, ' ')); }
         for (const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)) console.log('  script:', m[1]);
         for (const m of html.matchAll(/.{0,120}(csv|\.zip|download|descarreg|api\/|fetch\(|ajax|\.json)/gi)) console.log('  ctx:', m[0].replace(/\s+/g, ' ').slice(0, 220));
       }
