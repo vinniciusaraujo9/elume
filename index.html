@@ -215,15 +215,36 @@ input,select,textarea{transition:border-color .2s ease,background-color .2s ease
 .tag{display:inline-block;font-size:12px;line-height:1.4;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute);margin-left:6px;font-weight:600;white-space:nowrap;vertical-align:1px}
 #res .tag{background:rgba(13,19,33,.08);color:rgba(13,19,33,.75)}
 .empty{color:var(--yink)}
+#top{position:relative}
+.lang{position:absolute;z-index:30;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,calc(env(safe-area-inset-right,0px) + 14px))}
+.langb{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:6px 12px 6px 10px;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:var(--sh);font:700 14px/1 Inter,system-ui,sans-serif;letter-spacing:.03em}
+.flag{display:inline-block;flex:none;width:24px;height:16px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(13,19,33,.14)}.flag svg{display:block;width:100%;height:100%}
+.langm .ln{display:flex;align-items:center;gap:10px}
+.nob{max-width:560px;margin:-12px 0 22px;font-size:14px;line-height:1.45;color:var(--mute)}.nob b{color:var(--ink)}
+.upl{display:block;width:100%;margin-top:12px;min-height:48px;background:transparent;color:var(--mute);font-weight:500;font-size:14px;border-radius:18px;border:1.5px dashed var(--line)}.upl u{color:var(--ink);font-weight:700;text-decoration-color:var(--y);text-decoration-thickness:2px;text-underline-offset:3px}
+@media(min-width:821px){#top .nob{margin-left:auto;margin-right:auto;text-align:center}}
+.langb>svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.langb .cv{width:14px;height:14px;stroke-width:2.6;transition:transform .25s ease}
+.langb[aria-expanded=true] .cv{transform:rotate(180deg)}
+.langm{position:absolute;right:0;top:calc(100% + 8px);min-width:196px;margin:0;padding:6px;list-style:none;display:grid;gap:2px;background:var(--card);border-radius:20px;box-shadow:0 20px 50px light-dark(rgba(13,19,33,.18),rgba(0,0,0,.55));animation:drop .18s ease both}
+.langm button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;padding:8px 14px;border-radius:14px;background:transparent;color:var(--ink);font-weight:600;font-size:15px;text-align:left}
+.langm small{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--mute)}
+.langm button[aria-checked=true]{background:var(--y);color:var(--yink)}
+.langm button[aria-checked=true] small{color:var(--yink)}
+@media (hover:hover) and (pointer:fine){.langm button:not([aria-checked=true]):hover{background:var(--soft)}}
+@media(max-width:480px){.langb{padding:6px 10px;min-height:40px}.langb .cv{display:none}}
+@media(max-width:359px){#top{padding-top:64px}}
 </style>
 <main id="main">
 <section id="top" class="band">
+ <div class="lang" id="langW" data-noi18n><button type="button" class="langb" id="langB" aria-haspopup="true" aria-expanded="false" aria-controls="langM" aria-label="Idioma: Português"><span class="flag" id="langF" aria-hidden="true"></span><span id="langC">PT</span><svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button><ul class="langm" id="langM" role="menu" hidden></ul></div>
  <div class="wrap">
   <div class="brand"><svg class="mk" data-s="ele" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6.5" fill="#0d1321"/><g transform="translate(2.4 2.4) scale(.8)"><path class="fl" d="M12 2.5C11.2 6 7.5 8.2 6.2 11.6C5.1 14.6 5.6 18 7.8 19.9C9 21 10.5 21.5 12 21.5C15.6 21.5 18.2 18.8 18.2 15.4C18.2 12.6 16.6 10.8 15.1 9.4C15 11 14.4 12.2 13.4 12.8C13.8 9.2 13.2 5.6 12 2.5Z"/><path class="bo" d="M13.7 7.4 8.4 14.9H11.9L10.5 20.3 15.7 12.8H12.3Z"/><path class="hL" pathLength="1" d="M12 21.5C10.5 21.5 9 21 7.8 19.9C5.6 18 5.1 14.6 6.2 11.6C7.5 8.2 11.2 6 12 2.5"/><path class="hR" pathLength="1" d="M12 21.5C15.6 21.5 18.2 18.8 18.2 15.4C18.2 12.6 16.6 10.8 15.1 9.4C15 11 14.4 12.2 13.4 12.8C13.8 9.2 13.2 5.6 12 2.5"/><path class="hB" pathLength="1" d="M10.5 20.3 15.7 12.8H12.3L13.7 7.4 8.4 14.9H11.9Z"/><path class="hD" pathLength="1" d="M13.7 7.4 8.4 14.9H11.9L10.5 20.3 15.7 12.8H12.3Z"/><path class="em" d="M15.9 4.6C16.5 5.6 17.2 6.2 17.2 7.1C17.2 7.9 16.6 8.5 15.9 8.5C15.2 8.5 14.6 7.9 14.6 7.1C14.6 6.2 15.4 5.6 15.9 4.6Z"/><g class="sp"><path d="M22.09 17.51L24.72 18.95"/><path d="M12.27 23.50L12.34 26.50"/><path d="M2.18 17.98L-0.38 19.54"/><path d="M1.91 6.49L-0.72 5.05"/><path d="M11.73 0.50L11.66 -2.50"/><path d="M21.82 6.02L24.38 4.46"/></g></g></svg><span class="wm">eLUME</span></div>
   <h1>Comparador de luz e gás</h1>
   <p class="lead">Carregue a sua fatura ou preencha os dados à mão e compare-os com todas as ofertas publicadas pela ERSE.</p>
   <p class="fresh" id="fresh" hidden></p>
   <button type="button" class="upb" id="upBtn"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></span><span class="ut"><b>Carregar a sua fatura</b><small>Leva segundos. O PDF não sai do seu dispositivo.</small></span></button>
+  <p class="nob"><b>Não tem a fatura consigo?</b> Não faz mal: preencha de cor, no formulário abaixo, os dados que souber. Basta a potência e o consumo aproximado.</p>
   <div class="grid">
    <div class="lc">
   <div class="tabs" role="tablist">
@@ -261,6 +282,7 @@ input,select,textarea{transition:border-color .2s ease,background-color .2s ease
      <p>Esta vista usa os dados dos separadores Luz e Gás natural e compara duas estratégias: cada energia no comercializador mais barato, ou as duas no mesmo comercializador.</p>
     </div>
    </div>
+   <button type="button" class="upl" onclick="document.getElementById('upBtn').click()">Não sabe os valores de cor? <u>Carregue a sua fatura</u></button>
    </div>
    <div class="rc"><div id="res"></div><p id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></p><div id="mini"></div></div>
   </div>
@@ -717,7 +739,7 @@ const lazy=f=>{const i=++lzN;LZ.set(i,f);return `<template data-lz="${i}"></temp
 const LEG='<span class="lg"><span><i class="y"></i>quanto pagaria</span><span><i class="g"></i>quanto poupa face à sua fatura</span></span>';
 function miniH(rows){if(!rows.length)return '';return `<h3>Top 3</h3><ol>${rows.map((r,i)=>`<li><span class="p">${i+1}</span><span class="n">${esc(r.n)}<small>${esc(r.c)}</small></span><span class="v">${mo(pa(r.y))}${isFinite(r.s)&&r.s>0.5?`<small>poupa ${mo(pa(r.s))}</small>`:''}</span></li>`).join('')}</ol><a href="#ranking">Ver o ranking completo ↓</a>`}
 function startH(){const w=tab==='ele'?'o consumo e os preços da luz':tab==='gas'?'o consumo e os preços do gás':'os separadores Luz e Gás natural';return `<div class="k">Comece aqui</div><div class="big bt">Quanto pode poupar?</div><div class="sub">Carregue a sua fatura ou preencha ${w} para ver as ofertas mais baratas para si.</div>`}
-function render(){render0();clearTimeout(render.t);const t=$('res').innerText.replace(/\s+/g,' ').trim();render.t=setTimeout(()=>{$('sr').textContent=t},900)}
+function render(){render0();clearTimeout(render.t);render.t=setTimeout(()=>{$('sr').textContent=$('res').innerText.replace(/\s+/g,' ').trim()},900)}
 function render0(){
  LZ.clear();chkAll();
  {const l0=L(),g0=G(),nd=tab==='ele'?!(l0.kwh>0):tab==='gas'?!(g0.kwh>0):!(l0.kwh>0&&g0.kwh>0);
@@ -973,7 +995,7 @@ function ind(box,sel,anim=true){
  if(!anim)requestAnimationFrame(()=>requestAnimationFrame(()=>i.classList.add('go')));
 }
 const inds=(a=true)=>{ind(document.querySelector('.tabs'),'[aria-selected=true]',a);document.querySelectorAll('.seg').forEach(s=>ind(s,'[aria-pressed=true]',a))};
-const indRO=new ResizeObserver(()=>inds(false));indRO.observe(document.querySelector('.tabs'));
+const indRO=new ResizeObserver(()=>inds(false));indRO.observe(document.querySelector('.tabs'));window.elumeInds=inds;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 function flash(){
  const tk=flash.k=(flash.k||0)+1;
@@ -1301,6 +1323,7 @@ tools();render();renderOffers();inds(false);flash();setMark(tab,false);syncSel()
 if(needData){$('srcInfo').textContent='A carregar as ofertas da ERSE…';fetch('ofertas.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(x=>{if(x&&x.v===2){D=x;store(KEY,D);all();flash()}}).catch(()=>{renderOffers();$('msg').textContent='Não foi possível carregar as ofertas da ERSE. Por agora mostramos ofertas de exemplo, que não são reais. Atualize a página para tentar de novo.'})}
 }
 </script>
+<script src="i18n.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
