@@ -303,7 +303,7 @@ input,select,textarea{transition:border-color .2s ease,background-color .2s ease
 @media (hover:hover) and (pointer:fine){.rk summary:hover .ar{box-shadow:0 6px 16px rgba(255,190,0,.55)}}
 .rk details[open]:not(.closing) .ar{transform:rotate(180deg)}
 .rk .det{padding:4px 0 18px}
-.rk .det table{max-width:720px}
+.rk .det table{width:100%;min-width:480px;table-layout:fixed}.rk .det th:first-child,.rk .det td:first-child{width:40%}
 .rk .det td.n,.rk .det th.n{text-align:right}
 .rk .lo{color:var(--ok);font-weight:600}.rk .hi{color:var(--bad);font-weight:600}
 .rk .det ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}
