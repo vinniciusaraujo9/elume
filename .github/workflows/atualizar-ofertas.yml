@@ -1,0 +1,50 @@
+name: Atualizar ofertas da ERSE
+
+on:
+  schedule:
+    # Várias vezes por dia (UTC), para apanhar a lista logo depois de a ERSE a publicar.
+    # Só faz commit quando há uma lista nova.
+    - cron: '17 9-21/2 * * *'
+  workflow_dispatch:
+    inputs:
+      zip_url:
+        description: 'Link do ZIP da ERSE (opcional; vazio = procurar o mais recente)'
+        required: false
+      forcar:
+        description: 'Regenerar mesmo que a lista seja a mesma'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atualizar-ofertas
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Descarregar e converter a lista da ERSE
+        env:
+          ERSE_ZIP_URL: ${{ inputs.zip_url }}
+          FORCAR: ${{ inputs.forcar && '1' || '' }}
+          TZ: Europe/Lisbon
+        run: node scripts/atualizar-ofertas.mjs
+      - name: Guardar se mudou
+        run: |
+          if git diff --quiet -- ofertas.json; then
+            echo "Sem alterações."
+            exit 0
+          fi
+          git config user.name "eLUME robô"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ofertas.json
+          git commit -m "Ofertas da ERSE: $(node -p "require('./ofertas.json').fonte.ele")"
+          git push
