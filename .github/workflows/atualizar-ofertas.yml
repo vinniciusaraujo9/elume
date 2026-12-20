@@ -14,6 +14,13 @@ on:
         description: 'Regenerar mesmo que a lista seja a mesma'
         type: boolean
         default: false
+      depurar:
+        description: 'Mostrar o conteúdo das páginas da ERSE (diagnóstico)'
+        type: boolean
+        default: false
+      paginas:
+        description: 'Páginas extra onde procurar o link (separadas por espaço)'
+        required: false
 
 permissions:
   contents: write
@@ -35,6 +42,8 @@ jobs:
         env:
           ERSE_ZIP_URL: ${{ inputs.zip_url }}
           FORCAR: ${{ inputs.forcar && '1' || '' }}
+          DEPURAR: ${{ inputs.depurar && '1' || '' }}
+          PAGINAS: ${{ inputs.paginas }}
           TZ: Europe/Lisbon
         run: node scripts/atualizar-ofertas.mjs
       - name: Guardar se mudou

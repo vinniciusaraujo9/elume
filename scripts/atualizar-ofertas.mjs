@@ -11,12 +11,12 @@ import { execFileSync } from 'node:child_process';
 
 const OUT = new URL('../ofertas.json', import.meta.url);
 const BASE = 'https://simuladorprecos.erse.pt';
-const PAGES = [
+const PAGES = (process.env.PAGINAS ? process.env.PAGINAS.split(/\s+/).filter(Boolean) : []).concat([
   BASE + '/',
   BASE + '/Admin/csvs/',
   'https://www.erse.pt/simuladores/lista-de-precos-de-ofertas-comerciais',
   'https://www.erse.pt/simuladores/',
-];
+]);
 const MIN_OFERTAS = 50; // abaixo disto algo correu mal e não se substitui o ficheiro
 
 /* ---------- utilitários (iguais ao index.html) ---------- */
@@ -105,6 +105,11 @@ async function findZipUrl() {
       const r = await fetch(p, { headers: UA, redirect: 'follow' });
       if (!r.ok) { console.log(`  ${p} → HTTP ${r.status}`); continue; }
       const html = await r.text();
+      if (process.env.DEPURAR) {
+        console.log(`---- ${p} (${html.length} bytes)`);
+        for (const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)) console.log('  script:', m[1]);
+        for (const m of html.matchAll(/.{0,120}(csv|\.zip|download|descarreg|api\/|fetch\(|ajax|\.json)/gi)) console.log('  ctx:', m[0].replace(/\s+/g, ' ').slice(0, 220));
+      }
       for (const m of html.matchAll(/[^"'\s<>]*Admin\/csvs\/[^"'<>]*?CSV\.zip/gi)) {
         found.add(new URL(m[0].replace(/&amp;/g, '&').replace(/ /g, '%20'), p).href);
       }
