@@ -7,7 +7,7 @@
 import { readFileSync, writeFileSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 
 const OUT = new URL('../ofertas.json', import.meta.url);
 const BASE = 'https://simuladorprecos.erse.pt';
@@ -147,7 +147,9 @@ async function main() {
   const dir = mkdtempSync(join(tmpdir(), 'erse-'));
   try {
     writeFileSync(join(dir, 'lista.zip'), Buffer.from(await r.arrayBuffer()));
-    execFileSync('unzip', ['-o', '-q', join(dir, 'lista.zip'), '-d', join(dir, 'x')]);
+    // o unzip devolve 1 quando só há avisos (ex.: o ZIP da ERSE usa "\\" nos caminhos); isso não é erro
+    const uz = spawnSync('unzip', ['-o', '-q', join(dir, 'lista.zip'), '-d', join(dir, 'x')], { encoding: 'utf8' });
+    if (uz.error || uz.status > 1) throw new Error('unzip falhou: ' + (uz.stderr || uz.error?.message || uz.status));
     let PG = null, CG = null;
     const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]);
     for (const f of walk(join(dir, 'x')).filter(f => /\.csv$/i.test(f))) {
