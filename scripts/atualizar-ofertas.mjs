@@ -99,31 +99,78 @@ export function buildErse(PG, CG, today = new Date()) {
 /* ---------- descarregar ---------- */
 const UA = { 'User-Agent': 'eLUME-robo/1.0 (+https://github.com/vinniciusaraujo9/elume)' };
 
-async function findZipUrl() {
+const LIMITE_MS = 30_000; // por pedido
+const ESPERAS_MS = [20_000, 60_000, 120_000]; // pausas entre rondas quando a ERSE não responde
+const DIAS_TOLERANCIA = 10; // com a lista guardada mais velha do que isto, a falta de ligação passa a ser erro
+
+// A ERSE não respondeu (rede, limite de tempo ou erro do servidor): é passageiro, vale a pena repetir.
+export class SemLigacao extends Error {}
+const pausa = ms => new Promise(r => setTimeout(r, ms));
+
+export async function buscar(url, { limite = LIMITE_MS } = {}) {
+  let r;
+  try {
+    r = await fetch(url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(limite) });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+  } catch (e) {
+    // o fetch só diz "fetch failed"; o motivo verdadeiro vem em e.cause
+    throw new SemLigacao([e.message, e.cause?.code || e.cause?.message].filter(Boolean).join(' · '));
+  }
+  throw new (r.status >= 500 || r.status === 429 ? SemLigacao : Error)(`HTTP ${r.status}`);
+}
+
+// Repete fn enquanto o erro for de ligação.
+async function repetir(fn, { esperas = ESPERAS_MS, log = console.log } = {}) {
+  for (let i = 0; ; i++) {
+    try { return await fn(); } catch (e) {
+      if (!(e instanceof SemLigacao) || i >= esperas.length) throw e;
+      log(`${e.message} Nova tentativa daqui a ${Math.round(esperas[i] / 1000)} s…`);
+      await pausa(esperas[i]);
+    }
+  }
+}
+
+function linksDe(html, p) {
   const found = new Set();
-  for (const p of PAGES) {
-    try {
-      const r = await fetch(p, { headers: UA, redirect: 'follow' });
-      if (!r.ok) { console.log(`  ${p} → HTTP ${r.status}`); continue; }
-      const html = await r.text();
-      if (process.env.DEPURAR) {
-        console.log(`---- ${p} (${html.length} bytes)`);
-        for (const t of (process.env.BUSCAR || 'csvPath').split(',')) { let i = -1; while ((i = html.indexOf(t, i + 1)) >= 0) console.log('  >>', html.slice(Math.max(0, i - 400), i + 400).replace(/\s+/g, ' ')); }
-        for (const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)) console.log('  script:', m[1]);
-        for (const m of html.matchAll(/.{0,120}(csv|\.zip|download|descarreg|api\/|fetch\(|ajax|\.json)/gi)) console.log('  ctx:', m[0].replace(/\s+/g, ' ').slice(0, 220));
-      }
-      if (/Settings\.json/.test(p)) {
-        try { const j = JSON.parse(html.replace(/^\uFEFF/, '')); if (/\.zip/i.test(j.csvPath || '')) found.add(new URL(String(j.csvPath).replace(/ /g, '%20'), p).href); } catch { }
-      }
-      for (const m of html.replace(/\\\//g, '/').matchAll(/[^"'\s<>]*Admin\/csvs\/[^"'<>]*?CSV\.zip/gi)) {
-        found.add(new URL(m[0].replace(/&amp;/g, '&').replace(/ /g, '%20'), p).href);
-      }
-      console.log(`  ${p} → ${found.size} link(s) até agora`);
-    } catch (e) { console.log(`  ${p} → erro: ${e.message}`); }
+  if (/Settings\.json/.test(p)) {
+    try { const j = JSON.parse(html.replace(/^\uFEFF/, '')); if (/\.zip/i.test(j.csvPath || '')) found.add(new URL(String(j.csvPath).replace(/ /g, '%20'), p).href); } catch { }
+  }
+  for (const m of html.replace(/\\\//g, '/').matchAll(/[^"'\s<>]*Admin\/csvs\/[^"'<>]*?CSV\.zip/gi)) {
+    found.add(new URL(m[0].replace(/&amp;/g, '&').replace(/ /g, '%20'), p).href);
   }
   // o nome do ficheiro começa por AAAAMMDD HHMMSS, por isso a ordem alfabética dá o mais recente
-  const list = [...found].sort((a, b) => decodeURIComponent(b.split('/').pop()).localeCompare(decodeURIComponent(a.split('/').pop())));
-  return list[0] || null;
+  const nome = u => decodeURIComponent(u.split('/').pop());
+  return [...found].sort((a, b) => nome(b).localeCompare(nome(a)));
+}
+
+function depurar(html, p) {
+  console.log(`---- ${p} (${html.length} bytes)`);
+  for (const t of (process.env.BUSCAR || 'csvPath').split(',')) { let i = -1; while ((i = html.indexOf(t, i + 1)) >= 0) console.log('  >>', html.slice(Math.max(0, i - 400), i + 400).replace(/\s+/g, ' ')); }
+  for (const m of html.matchAll(/<script[^>]*src=["']([^"']+)["']/gi)) console.log('  script:', m[1]);
+  for (const m of html.matchAll(/.{0,120}(csv|\.zip|download|descarreg|api\/|fetch\(|ajax|\.json)/gi)) console.log('  ctx:', m[0].replace(/\s+/g, ' ').slice(0, 220));
+}
+
+// As páginas estão por ordem de confiança: fica o link da primeira que o tiver.
+export async function procurarLista(pages = PAGES, { esperas, log = console.log } = {}) {
+  return repetir(async () => {
+    let semResposta = false;
+    for (const p of pages) {
+      try {
+        const html = (await buscar(p)).toString('utf8');
+        if (process.env.DEPURAR) depurar(html, p);
+        const [url] = linksDe(html, p);
+        log(`  ${p} → ${url ? 'link encontrado' : 'sem link'}`);
+        if (url) return url;
+      } catch (e) { if (e instanceof SemLigacao) semResposta = true; log(`  ${p} → ${e.message}`); }
+    }
+    if (semResposta) throw new SemLigacao('A ERSE não respondeu.');
+    throw new Error('A ERSE respondeu, mas não encontrei o link do ZIP. O site pode ter mudado. Corra o robô à mão com o link do ZIP.');
+  }, { esperas, log });
+}
+
+export function podeEsperar(atual, hoje = new Date()) {
+  const m = String(atual?.erse?.data || '').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  return !!m && (hoje - new Date(+m[3], m[2] - 1, +m[1])) / 864e5 <= DIAS_TOLERANCIA;
 }
 
 function decode(buf) {
@@ -134,19 +181,17 @@ function decode(buf) {
 
 async function main() {
   let url = process.argv[2] || process.env.ERSE_ZIP_URL || '';
-  if (!url) { console.log('A procurar a lista mais recente da ERSE…'); url = await findZipUrl(); }
-  if (!url) throw new Error('Não encontrei o link do ZIP nas páginas da ERSE. Corra o robô à mão com o link do ZIP.');
+  if (!url) { console.log('A procurar a lista mais recente da ERSE…'); url = await procurarLista(); }
   console.log('ZIP:', url);
 
   let atual = null;
   try { atual = JSON.parse(readFileSync(OUT, 'utf8')); } catch { }
   if (atual?.erse?.url === url && !process.env.FORCAR) { console.log('Já temos esta lista. Nada a fazer.'); return; }
 
-  const r = await fetch(url, { headers: UA });
-  if (!r.ok) throw new Error(`Download falhou: HTTP ${r.status}`);
+  const zip = await repetir(() => buscar(url));
   const dir = mkdtempSync(join(tmpdir(), 'erse-'));
   try {
-    writeFileSync(join(dir, 'lista.zip'), Buffer.from(await r.arrayBuffer()));
+    writeFileSync(join(dir, 'lista.zip'), zip);
     // o unzip devolve 1 quando só há avisos (ex.: o ZIP da ERSE usa "\\" nos caminhos); isso não é erro
     const uz = spawnSync('unzip', ['-o', '-q', join(dir, 'lista.zip'), '-d', join(dir, 'x')], { encoding: 'utf8' });
     if (uz.error || uz.status > 1) throw new Error('unzip falhou: ' + (uz.stderr || uz.error?.message || uz.status));
@@ -175,5 +220,14 @@ async function main() {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch(e => { console.error('ERRO:', e.message); process.exit(1); });
+  main().catch(e => {
+    let atual = null;
+    try { atual = JSON.parse(readFileSync(OUT, 'utf8')); } catch { }
+    // Falha passageira com uma lista recente guardada: a app continua certa e a próxima execução volta a tentar.
+    if (e instanceof SemLigacao && podeEsperar(atual)) {
+      console.log(`::warning title=ERSE sem resposta::${e.message} Mantém-se a lista de ${atual.erse.data}. A próxima execução volta a tentar.`);
+      return;
+    }
+    console.error('ERRO:', e.message); process.exit(1);
+  });
 }
