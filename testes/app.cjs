@@ -62,6 +62,17 @@ const ver = (nome, ok, extra = '') => { console.log(ok ? 'ok  ' : 'FALHA', nome,
     ver('botão do idioma com 44px', (await p.locator('#langB').boundingBox()).height >= 44);
     ver('sem scroll horizontal', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   });
+  for (const [lTv, onde] of [['0,1650', 'no meio'], ['0,0100', 'à frente'], ['0,4000', 'no fim']]) casos.push(async () => {
+    const p = await abrir(); await p.waitForTimeout(700); await preencher(p); await p.fill('#lTv', lTv); await p.waitForTimeout(600);
+    const pos = await p.locator('#rank li:not(.me) .pos').allInnerTexts(), eu = await p.locator('#rank li.me .pos').count(), seg = await p.locator('#rank2 .pos').allInnerTexts();
+    ver(`Top 3 numera só as ofertas (a sua tarifa ${onde})`, pos.join() === '1.º,2.º,3.º' && !eu && seg[0] === '4.º' && seg.at(-1) === '10.º', JSON.stringify([pos, eu, seg]));
+  });
+  for (const w of [320, 390]) casos.push(async () => {
+    const p = await abrir({ w }); await p.waitForTimeout(600);
+    const x = await p.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), l = r('.brand svg'), n = r('.brand > :last-child'), i = r('#langB'); return { logo: l.x, titulo: r('h1').x, choca: n.right > i.left && l.top < i.bottom && l.bottom > i.top }; });
+    ver(`telemóvel: logótipo alinhado com o título (${w}px)`, Math.abs(x.logo - x.titulo) < 1 && !x.choca, JSON.stringify(x));
+    ver(`um só botão para carregar a fatura antes do resultado (${w}px)`, await p.locator('.upb, .upl').count() === 1);
+  });
   // cada caso tem o seu próprio contexto de browser, por isso correm ao mesmo tempo
   await Promise.all(casos.map(f => f()));
   await b.close(); srv.close(); console.log(falhas ? `${falhas} falha(s)` : 'Tudo certo'); process.exit(falhas ? 1 : 0);
